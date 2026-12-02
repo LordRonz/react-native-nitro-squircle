@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Outline
 import android.graphics.Paint
+import android.os.Build
 import android.view.View
 import android.view.ViewOutlineProvider
 import com.facebook.react.views.view.ReactViewGroup
@@ -38,7 +39,10 @@ internal class SquircleRenderView(context: Context) : ReactViewGroup(context) {
     setWillNotDraw(false)
     outlineProvider = object : ViewOutlineProvider() {
       override fun getOutline(view: View, outline: Outline) {
-        if (!geometry.outerPath.isEmpty) outline.setConvexPath(geometry.outerPath)
+        val path = geometry.outerPath
+        // Android 9 and older throw "path must be convex" for a squircle that fails Path.isConvex.
+        if (path.isEmpty || (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && !path.isConvex)) return
+        outline.setConvexPath(path)
       }
     }
   }
